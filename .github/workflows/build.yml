@@ -14,11 +14,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Java
+      - name: Setup Java 25
         uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
 
       - name: Extract source code
         run: |
@@ -29,16 +29,17 @@ jobs:
           POM=$(find extracted -name pom.xml -print -quit)
 
           if [ -z "$POM" ]; then
-            echo "pom.xml not found inside ZIP!"
-            find extracted -maxdepth 4 -type f
+            echo "ERROR: pom.xml not found!"
+            find extracted -maxdepth 5 -type f
             exit 1
           fi
 
-          echo "Building: $POM"
+          echo "Found Maven project: $POM"
           mvn -f "$POM" clean package
 
-      - name: Upload JAR
+      - name: Upload plugin JAR
         uses: actions/upload-artifact@v4
         with:
           name: SimpleLogin
           path: extracted/**/target/*.jar
+          if-no-files-found: error
