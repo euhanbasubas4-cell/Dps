@@ -20,23 +20,25 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Locate Maven project
-        id: project
+      - name: Extract source code
         run: |
-          POM=$(find . -name pom.xml -print -quit)
+          unzip -o "SimpleLogin (1).zip" -d extracted
+
+      - name: Find and build Maven project
+        run: |
+          POM=$(find extracted -name pom.xml -print -quit)
+
           if [ -z "$POM" ]; then
-            echo "ERROR: pom.xml not found!"
-            ls -la
+            echo "pom.xml not found inside ZIP!"
+            find extracted -maxdepth 4 -type f
             exit 1
           fi
-          echo "pom=$POM" >> "$GITHUB_OUTPUT"
-          echo "Found: $POM"
 
-      - name: Build
-        run: mvn -f "${{ steps.project.outputs.pom }}" clean package
+          echo "Building: $POM"
+          mvn -f "$POM" clean package
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
           name: SimpleLogin
-          path: "**/target/*.jar"
+          path: extracted/**/target/*.jar
